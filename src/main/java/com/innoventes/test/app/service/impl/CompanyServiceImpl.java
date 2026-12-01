@@ -53,4 +53,41 @@ public class CompanyServiceImpl implements CompanyService {
 						ApplicationErrorCodes.COMPANY_NOT_FOUND));
 		companyRepository.deleteById(existingCompanyRecord.getId());
 	}
+
+	@Override
+	public Company getCompany(Long id) {
+		return companyRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException(
+						String.format(serviceHelper.getLocalizedMessage(ApplicationErrorCodes.COMPANY_NOT_FOUND), id),
+						ApplicationErrorCodes.COMPANY_NOT_FOUND));
+	}
+
+	@Override
+	public Company getCompanyByCode(String companyCode) {
+		return (Company) companyRepository.findByCompanyCode(companyCode)
+				.orElseThrow(() -> new ResourceNotFoundException(
+						String.format(serviceHelper.getLocalizedMessage(ApplicationErrorCodes.COMPANY_NOT_FOUND), companyCode),
+						ApplicationErrorCodes.COMPANY_NOT_FOUND));
+	}
+
+	@Override
+	public Company partialUpdateCompany(Company existingCompany, Company companyToUpdate) {
+		if (companyToUpdate.getCompanyName() != null) {
+			existingCompany.setCompanyName(companyToUpdate.getCompanyName());
+		}
+		if (companyToUpdate.getEmail() != null) {
+			existingCompany.setEmail(companyToUpdate.getEmail());
+		}
+		if (companyToUpdate.getStrength() != null) {
+			existingCompany.setStrength(companyToUpdate.getStrength());
+		}
+		if (companyToUpdate.getWebSiteURL() != null) {
+			existingCompany.setWebSiteURL(companyToUpdate.getWebSiteURL());
+		}
+		if (companyToUpdate.getCompanyCode() != null) {
+			existingCompany.setCompanyCode(companyToUpdate.getCompanyCode());
+		}
+
+		return companyRepository.save(existingCompany);
+	}
 }
